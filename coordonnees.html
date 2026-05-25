@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Répertoire des Coordonnées</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #f5f2ec;
+    --surface: #ffffff;
+    --border: #e0d9ce;
+    --text: #1a1714;
+    --muted: #7a7068;
+    --accent: #c0392b;
+    --accent-light: #fdf0ee;
+    --tag-bg: #eee9e1;
+    --shadow: 0 1px 4px rgba(0,0,0,0.07);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--text);
+    color: white;
+    padding: 2rem 2.5rem 1.6rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  header p {
+    color: #aaa;
+    font-size: 0.85rem;
+    margin-top: 0.3rem;
+  }
+
+  .header-stats {
+    display: flex;
+    gap: 1.5rem;
+    text-align: right;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .stat strong {
+    font-size: 1.6rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .stat span {
+    font-size: 0.75rem;
+    color: #999;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .toolbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 2.5rem;
+    display: flex;
+    gap: 0.8rem;
+    align-items: center;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow);
+  }
+
+  .search-box {
+    flex: 1;
+    min-width: 200px;
+    max-width: 360px;
+    position: relative;
+  }
+
+  .search-box input {
+    width: 100%;
+    padding: 0.55rem 0.9rem 0.55rem 2.2rem;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.88rem;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .search-box input:focus { border-color: var(--accent); }
+
+  .search-icon {
+    position: absolute;
+    left: 0.7rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 0.85rem;
+    pointer-events: none;
+  }
+
+  select, .btn-toggle {
+    padding: 0.55rem 0.8rem;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+    outline: none;
+  }
+
+  select:focus { border-color: var(--accent); }
+
+  .btn-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: background 0.15s;
+  }
+
+  .btn-toggle:hover { background: var(--tag-bg); }
+  .btn-toggle.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+  .count-label {
+    margin-left: auto;
+    font-size: 0.82rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  main {
+    padding: 1.5rem 2.5rem 3rem;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  /* GRID VIEW */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.2rem 1.3rem;
+    transition: box-shadow 0.15s, transform 0.1s;
+    cursor: default;
+  }
+
+  .card:hover {
+    box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    transform: translateY(-1px);
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0.8rem;
+    gap: 0.5rem;
+  }
+
+  .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--tag-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.1rem;
+    color: var(--accent);
+    flex-shrink: 0;
+    border: 1.5px solid var(--border);
+  }
+
+  .name-block { flex: 1; }
+
+  .card-name {
+    font-weight: 600;
+    font-size: 0.97rem;
+    line-height: 1.3;
+    color: var(--text);
+  }
+
+  .card-prenom {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+
+  .card-num {
+    font-size: 0.72rem;
+    color: var(--muted);
+    background: var(--tag-bg);
+    padding: 0.2rem 0.45rem;
+    border-radius: 4px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .card-info {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.35rem 0.5rem;
+    font-size: 0.8rem;
+  }
+
+  .info-item {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .info-label {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin-bottom: 1px;
+  }
+
+  .info-value {
+    color: var(--text);
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .info-item.full { grid-column: 1 / -1; }
+
+  .info-value a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .info-value a:hover { text-decoration: underline; }
+
+  .tags {
+    margin-top: 0.8rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+
+  .tag {
+    font-size: 0.7rem;
+    padding: 0.15rem 0.45rem;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+
+  .tag-activite { background: var(--accent-light); color: var(--accent); }
+  .tag-handicap { background: #fef3c7; color: #92400e; }
+  .tag-enfants { background: #ede9fe; color: #5b21b6; }
+
+  .comment-block {
+    margin-top: 0.75rem;
+    padding: 0.6rem 0.7rem;
+    background: var(--bg);
+    border-radius: 6px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-style: italic;
+    border-left: 2.5px solid var(--border);
+    line-height: 1.5;
+  }
+
+  /* TABLE VIEW */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+
+  thead tr {
+    background: var(--text);
+    color: white;
+  }
+
+  th {
+    padding: 0.7rem 0.9rem;
+    text-align: left;
+    font-weight: 500;
+    font-size: 0.73rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 0.65rem 0.9rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--accent-light); }
+
+  .td-name { font-weight: 600; }
+
+  .td-comment {
+    max-width: 240px;
+    font-style: italic;
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+
+  .hidden { display: none !important; }
+
+  .no-results {
+    text-align: center;
+    padding: 3rem;
+    color: var(--muted);
+    font-style: italic;
+    grid-column: 1/-1;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Répertoire des Coordonnées</h1>
+    <p>Recensement des jeunes réfugiés — Yaoundé, 2026</p>
+  </div>
+  <div class="header-stats" id="headerStats"></div>
+</header>
+
+<div class="toolbar">
+  <div class="search-box">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchInput" placeholder="Rechercher par nom, email, quartier…">
+  </div>
+  <select id="filterSexe">
+    <option value="">Tous les sexes</option>
+    <option value="Masculin">Masculin</option>
+    <option value="Féminin">Féminin</option>
+  </select>
+  <select id="filterNat">
+    <option value="">Toutes nationalités</option>
+  </select>
+  <select id="filterActivite">
+    <option value="">Toutes activités</option>
+  </select>
+  <button class="btn-toggle active" id="btnGrid" onclick="setView('grid')">⊞ Cartes</button>
+  <button class="btn-toggle" id="btnTable" onclick="setView('table')">≡ Tableau</button>
+  <span class="count-label" id="countLabel"></span>
+</div>
+
+<main>
+  <div class="grid" id="gridView"></div>
+  <div class="table-wrap hidden" id="tableView">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Nom</th>
+          <th>Prénom</th>
+          <th>Sexe</th>
+          <th>Âge</th>
+          <th>Nationalité</th>
+          <th>Ville</th>
+          <th>Quartier</th>
+          <th>Activités</th>
+          <th>Téléphone</th>
+          <th>Email</th>
+          <th>Handicap</th>
+          <th>Enfants</th>
+          <th>Commentaires</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+</main>
+
+<script>
+const raw = [{"Horodateur": "2026/04/04 7:06:48 PM UTC+1", "Nom": "Siawali Yambora", "Prénom": "Danielle Joflore Mauricia Thérèse", "Sexe": "Féminin", "Âge": "23", "Nationalité": "Centrafricaine", "Ville/Commune": "Yaoundé, 4e", "Activités": "Entrepreneur;Étudiant", "Si autre précisez": "", "Quartier": "Ba'aba", "Adresse e-mail": "yamboradanielle@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Sans", "Numéro de téléphone": "697181968", "Commentaires": ""}, {"Horodateur": "2026/04/04 7:26:21 PM UTC+1", "Nom": "NGANGO", "Prénom": "YVES", "Sexe": "Masculin", "Âge": "23", "Nationalité": "Rwandaise", "Ville/Commune": "Yaoundé", "Activités": "Elève;Étudiant", "Si autre précisez": "", "Quartier": "Nkolbisson", "Adresse e-mail": "yveslucas20@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Sans", "Numéro de téléphone": "+237 678663874", "Commentaires": ""}, {"Horodateur": "2026/04/04 7:31:47 PM UTC+1", "Nom": "Tatolo", "Prénom": "Alfred", "Sexe": "Masculin", "Âge": "25", "Nationalité": "Centrafricain", "Ville/Commune": "Yaoundé 3", "Activités": "Étudiant", "Si autre précisez": "Entrepreneur", "Quartier": "Efoulan", "Adresse e-mail": "tatoloalfred@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Avec", "Numéro de téléphone": "658034280", "Commentaires": "Ça me fait plaisir de remplir le lien notre association jeune dynamique. Merci"}, {"Horodateur": "2026/04/04 7:47:56 PM UTC+1", "Nom": "DORO", "Prénom": "Laeticia", "Sexe": "Féminin", "Âge": "24", "Nationalité": "Centrafricaine", "Ville/Commune": "Yaoundé", "Activités": "Sans emploi", "Si autre précisez": "", "Quartier": "Camp sic Nlongkak", "Adresse e-mail": "doroleticia23@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Sans", "Numéro de téléphone": "686890991", "Commentaires": "Je suis intéressé pour cet offre"}, {"Horodateur": "2026/04/04 7:58:18 PM UTC+1", "Nom": "GOGO", "Prénom": "HARDIG GAËL", "Sexe": "Masculin", "Âge": "1999", "Nationalité": "Centrafricaine", "Ville/Commune": "Begoua 10 Arrondissement", "Activités": "Travailleur", "Si autre précisez": "", "Quartier": "Ekie Amadou", "Adresse e-mail": "hardighardiggaelbolobo@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Sans", "Numéro de téléphone": "676216780", "Commentaires": "Je suis ravie de faire votre connaissance merci"}, {"Horodateur": "2026/04/04 8:01:03 PM UTC+1", "Nom": "Dawo", "Prénom": "Jerve Jaures", "Sexe": "Masculin", "Âge": "25", "Nationalité": "Centrafricaine", "Ville/Commune": "Yaoundé", "Activités": "Sans emploi;Étudiant", "Si autre précisez": "", "Quartier": "Vallée nlongkak", "Adresse e-mail": "jauresdawo@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Sans", "Numéro de téléphone": "657040027", "Commentaires": ""}, {"Horodateur": "2026/04/04 8:11:45 PM UTC+1", "Nom": "YAMANDJI", "Prénom": "Hubert", "Sexe": "Masculin", "Âge": "28", "Nationalité": "Centrafricaine", "Ville/Commune": "Yaoundé", "Activités": "Étudiant", "Si autre précisez": "", "Quartier": "NLONGKAK", "Adresse e-mail": "hubertyamandji1@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Sans", "Numéro de téléphone": "694567008", "Commentaires": "Quel est le but de ce recensement ? Servira-t-il réellement à appréhender concrètement la réalité vécue par les jeunes réfugiés, dont je fais partie ?"}, {"Horodateur": "2026/04/04 8:22:51 PM UTC+1", "Nom": "ITANGISHAKA", "Prénom": "Pacifique", "Sexe": "Masculin", "Âge": "24", "Nationalité": "Rwandais", "Ville/Commune": "Yaoundé 4", "Activités": "Étudiant", "Si autre précisez": "", "Quartier": "Awae", "Adresse e-mail": "itangishakap7@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Sans", "Numéro de téléphone": "691778733", "Commentaires": "J'aimerais que vous m'aidiez à trouver du travail je suis un expert en ÉNERGIES RENOUVELABLES"}, {"Horodateur": "2026/04/04 8:31:31 PM UTC+1", "Nom": "Nele allah", "Prénom": "Adeline", "Sexe": "Féminin", "Âge": "26", "Nationalité": "Centrafricaine", "Ville/Commune": "Yaoundé 6", "Activités": "Entrepreneur", "Si autre précisez": "", "Quartier": "Mendong", "Adresse e-mail": "neleallahadeline@gmai.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Avec", "Numéro de téléphone": "677447235", "Commentaires": ""}, {"Horodateur": "2026/04/04 8:37:31 PM UTC+1", "Nom": "Mbaiyo", "Prénom": "Aristide", "Sexe": "Masculin", "Âge": "27", "Nationalité": "Centrafricain", "Ville/Commune": "Yaounde", "Activités": "Entrepreneur;Sans emploi", "Si autre précisez": "", "Quartier": "Awae-concorde", "Adresse e-mail": "harristidejordanmbaiyo@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Avec", "Numéro de téléphone": "697771715", "Commentaires": ""}, {"Horodateur": "2026/04/04 9:13:19 PM UTC+1", "Nom": "AHMADOU", "Prénom": "Fadimatou", "Sexe": "Féminin", "Âge": "21", "Nationalité": "Centrafricaine", "Ville/Commune": "Yaoundé 1e", "Activités": "Étudiant", "Si autre précisez": "", "Quartier": "Étoudi", "Adresse e-mail": "fadimatouahmadougarou@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Sans", "Numéro de téléphone": "670471251", "Commentaires": "Je souhaiterais bénéficier d'un accompagnement dans le domaine de la formation professionnelle"}, {"Horodateur": "2026/04/04 9:27:46 PM UTC+1", "Nom": "Tohambona Ngaikofé", "Prénom": "Gaius Audrey", "Sexe": "Masculin", "Âge": "26", "Nationalité": "Centrafricain", "Ville/Commune": "Yaoundé", "Activités": "Étudiant", "Si autre précisez": "", "Quartier": "Fougerol", "Adresse e-mail": "gaiutontohambona@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Sans", "Numéro de téléphone": "690455390", "Commentaires": ""}, {"Horodateur": "2026/04/04 9:35:19 PM UTC+1", "Nom": "MACKA", "Prénom": "Prince Ludovic", "Sexe": "Masculin", "Âge": "31", "Nationalité": "Centrafricaine", "Ville/Commune": "Yaoundé", "Activités": "Étudiant", "Si autre précisez": "", "Quartier": "Etoug-Ebé", "Adresse e-mail": "princemacka@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Sans", "Numéro de téléphone": "698655938/678101558", "Commentaires": ""}, {"Horodateur": "2026/04/04 9:35:55 PM UTC+1", "Nom": "NATOLO", "Prénom": "Junior", "Sexe": "Masculin", "Âge": "27", "Nationalité": "Centrafricaine", "Ville/Commune": "Yaoundé 2", "Activités": "Étudiant", "Si autre précisez": "", "Quartier": "Mbankolo", "Adresse e-mail": "junior.natolo@facsciences-uy1.cm", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Sans", "Numéro de téléphone": "655861571", "Commentaires": ""}, {"Horodateur": "2026/04/04 9:46:36 PM UTC+1", "Nom": "Mariam", "Prénom": "Saleh", "Sexe": "Féminin", "Âge": "23", "Nationalité": "Tchadienne", "Ville/Commune": "Yaounde", "Activités": "Étudiant", "Si autre précisez": "", "Quartier": "Jean vespa", "Adresse e-mail": "mariamsalehabdramane@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Sans", "Numéro de téléphone": "659-30-53-90", "Commentaires": ""}, {"Horodateur": "2026/04/04 10:52:14 PM UTC+1", "Nom": "NGOVON KOKESSE", "Prénom": "Luxibel Prince Othniel", "Sexe": "Masculin", "Âge": "28", "Nationalité": "Centrafricaine", "Ville/Commune": "Yaoundé", "Activités": "Sans emploi", "Si autre précisez": "Ressortissant ÉNAM, stage à KRIBI", "Quartier": "Méssassi", "Adresse e-mail": "ngovonkokesseluxibelprinceothn@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Sans", "Numéro de téléphone": "696860265/622140510", "Commentaires": ""}, {"Horodateur": "2026/04/04 11:21:33 PM UTC+1", "Nom": "Ndofio ngaya", "Prénom": "Alain Michel", "Sexe": "Masculin", "Âge": "22", "Nationalité": "Centrafricaine", "Ville/Commune": "Yaoundé/Nfoundi", "Activités": "Sans emploi", "Si autre précisez": "", "Quartier": "Elig essono", "Adresse e-mail": "alainmichellehuits@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Sans", "Numéro de téléphone": "+237658817766", "Commentaires": ""}, {"Horodateur": "2026/04/04 11:39:28 PM UTC+1", "Nom": "Pouna", "Prénom": "Delphin", "Sexe": "Masculin", "Âge": "28", "Nationalité": "Centrafricain", "Ville/Commune": "Yaoundé 1er", "Activités": "Entrepreneur", "Si autre précisez": "", "Quartier": "Mballa 2", "Adresse e-mail": "delfindmx@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Sans", "Numéro de téléphone": "690637648", "Commentaires": "Je suis libre à tout les opportunités et à répondre à vos efforts merci"}, {"Horodateur": "2026/04/05 1:26:21 AM UTC+1", "Nom": "NDARATA", "Prénom": "Je savais Dieu-Merci", "Sexe": "Masculin", "Âge": "27", "Nationalité": "Centrafricaine", "Ville/Commune": "Yaoundé", "Activités": "Sans emploi;Étudiant", "Si autre précisez": "", "Quartier": "Melen", "Adresse e-mail": "jesavaisd@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Sans", "Numéro de téléphone": "640087563/674250710", "Commentaires": ""}, {"Horodateur": "2026/04/05 2:04:09 AM UTC+1", "Nom": "BAIBELPOUYA", "Prénom": "Innocent Joris", "Sexe": "Masculin", "Âge": "28", "Nationalité": "Centrafricaine", "Ville/Commune": "Yaoundé 3", "Activités": "Étudiant", "Si autre précisez": "", "Quartier": "Cité verte", "Adresse e-mail": "Innocentjorisbaibelpouya@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Avec", "Numéro de téléphone": "698113197", "Commentaires": "La vie devient dure à Yaoundé on ne supporte plus oh"}, {"Horodateur": "2026/04/05 5:57:55 AM UTC+1", "Nom": "DJELASSEM", "Prénom": "GAETAN", "Sexe": "Masculin", "Âge": "26", "Nationalité": "RCA", "Ville/Commune": "Yaoundé 4", "Activités": "Étudiant", "Si autre précisez": "", "Quartier": "Mvan", "Adresse e-mail": "gaetandjelassem42@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Sans", "Numéro de téléphone": "656773032", "Commentaires": ""}, {"Horodateur": "2026/04/05 6:31:21 AM UTC+1", "Nom": "Sing-na Ndoibaye", "Prénom": "Yann russel", "Sexe": "Masculin", "Âge": "30", "Nationalité": "Centrafricaine", "Ville/Commune": "Yaoundé 5eme", "Activités": "Travailleur", "Si autre précisez": "", "Quartier": "Ngousso", "Adresse e-mail": "singnandoibayeyannrussel@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Avec", "Numéro de téléphone": "659638254", "Commentaires": ""}, {"Horodateur": "2026/04/05 7:37:36 AM UTC+1", "Nom": "Naredjim", "Prénom": "Chanceline", "Sexe": "Féminin", "Âge": "32", "Nationalité": "Centrafricaine", "Ville/Commune": "Bangui", "Activités": "Travailleur", "Si autre précisez": "Ménagère", "Quartier": "Soa", "Adresse e-mail": "chancelinenaredjim25@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Avec", "Numéro de téléphone": "679762329", "Commentaires": "Besoin de soutien de l'association"}, {"Horodateur": "2026/04/05 9:21:02 AM UTC+1", "Nom": "MAHAMAT HASSAN", "Prénom": "Abdoul madjid", "Sexe": "Masculin", "Âge": "34", "Nationalité": "Soudanais", "Ville/Commune": "Yaoundé", "Activités": "Travailleur", "Si autre précisez": "Taxi mane", "Quartier": "Tisnga", "Adresse e-mail": "madjida806@gmail.com", "Avec ou Sans Handicap": "Avec", "Avec ou Sans Enfants": "Avec", "Numéro de téléphone": "654458656", "Commentaires": "Moi je suis ici à Yaoundé depuis 2015 mais c'est ne pas…"}, {"Horodateur": "2026/04/05 10:18:25 AM UTC+1", "Nom": "KOYAWEDA", "Prénom": "Xavier Rodolphe Jason", "Sexe": "Masculin", "Âge": "26", "Nationalité": "Centrafricaine", "Ville/Commune": "Yaoundé", "Activités": "Étudiant", "Si autre précisez": "Biochimie", "Quartier": "Damas", "Adresse e-mail": "rodolphekoyaweda@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Avec", "Numéro de téléphone": "696854917", "Commentaires": ""}, {"Horodateur": "2026/04/05 11:19:14 AM UTC+1", "Nom": "djedouboum", "Prénom": "Romaric", "Sexe": "Masculin", "Âge": "38", "Nationalité": "Centrafricain", "Ville/Commune": "Yaoundé", "Activités": "Sans emploi", "Si autre précisez": "", "Quartier": "nkoa-bang", "Adresse e-mail": "romaricdjedouboum769@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Avec", "Numéro de téléphone": "655553426", "Commentaires": ""}, {"Horodateur": "2026/04/05 1:09:59 PM UTC+1", "Nom": "Gangboro", "Prénom": "Max Rodrigue", "Sexe": "Masculin", "Âge": "28", "Nationalité": "Centrafricaine", "Ville/Commune": "Yaoundé", "Activités": "Étudiant", "Si autre précisez": "", "Quartier": "Ngousso", "Adresse e-mail": "rodriguemaxg@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Sans", "Numéro de téléphone": "657695179", "Commentaires": ""}, {"Horodateur": "2026/04/05 4:22:56 PM UTC+1", "Nom": "BRIA TOGBE", "Prénom": "Dominique Constantin", "Sexe": "Masculin", "Âge": "20", "Nationalité": "Centrafricain", "Ville/Commune": "Yaoundé", "Activités": "Étudiant", "Si autre précisez": "", "Quartier": "Ekoumdoum", "Adresse e-mail": "d.bria00@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Sans", "Numéro de téléphone": "699707810", "Commentaires": ""}, {"Horodateur": "2026/04/05 5:40:33 PM UTC+1", "Nom": "Mahamat", "Prénom": "Kaltouma", "Sexe": "Féminin", "Âge": "21", "Nationalité": "Tchadienne", "Ville/Commune": "Yaoundé", "Activités": "Étudiant", "Si autre précisez": "", "Quartier": "Madagascar", "Adresse e-mail": "Kaltoumamahamat759@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Sans", "Numéro de téléphone": "695078258", "Commentaires": "Nous espérons que les activités impactent positivement les jeunes"}, {"Horodateur": "2026/04/05 5:43:40 PM UTC+1", "Nom": "Emery", "Prénom": "Ndayizeye", "Sexe": "Masculin", "Âge": "37", "Nationalité": "Burundais", "Ville/Commune": "Yaounde 5", "Activités": "Entrepreneur", "Si autre précisez": "", "Quartier": "Omnisport", "Adresse e-mail": "emeryndayizeye3@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Avec", "Numéro de téléphone": "695338091", "Commentaires": ""}, {"Horodateur": "2026/04/05 5:47:51 PM UTC+1", "Nom": "TA-IMA", "Prénom": "Christelle", "Sexe": "Féminin", "Âge": "21", "Nationalité": "Tchadienne", "Ville/Commune": "Yaoundé 6", "Activités": "Étudiant", "Si autre précisez": "", "Quartier": "TKC", "Adresse e-mail": "christaldore183@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Sans", "Numéro de téléphone": "697256484", "Commentaires": "Merci à vous"}, {"Horodateur": "2026/04/05 7:07:08 PM UTC+1", "Nom": "Kode", "Prénom": "Emerick", "Sexe": "Masculin", "Âge": "30", "Nationalité": "Centrafricaine", "Ville/Commune": "Yaoundé", "Activités": "Travailleur;Sans emploi", "Si autre précisez": "", "Quartier": "Ngousso", "Adresse e-mail": "kodeemerick@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Avec", "Numéro de téléphone": "697120815", "Commentaires": ""}, {"Horodateur": "2026/04/05 7:45:47 PM UTC+1", "Nom": "Entesar Abdallah", "Prénom": "Omer Musa", "Sexe": "Féminin", "Âge": "33", "Nationalité": "Soudanaise", "Ville/Commune": "Yaoundé", "Activités": "Sans emploi", "Si autre précisez": "", "Quartier": "Soa", "Adresse e-mail": "enabdomusa@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Sans", "Numéro de téléphone": "691979572", "Commentaires": ""}, {"Horodateur": "2026/04/06 12:52:59 AM UTC+1", "Nom": "Nambona", "Prénom": "Salvador", "Sexe": "Masculin", "Âge": "26", "Nationalité": "Centrafricain", "Ville/Commune": "Yaoundé 1er", "Activités": "Entrepreneur", "Si autre précisez": "", "Quartier": "Élever", "Adresse e-mail": "nambonasalvador@icloud.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Avec", "Numéro de téléphone": "693613757", "Commentaires": "En tant que jeune réfugié dynamique je suis heureux de donner mon point de vue"}, {"Horodateur": "2026/04/06 12:08:23 PM UTC+1", "Nom": "DOWÉ", "Prénom": "Boris Frank", "Sexe": "Masculin", "Âge": "25", "Nationalité": "Centrafricaine", "Ville/Commune": "Yaoundé 1", "Activités": "Sans emploi", "Si autre précisez": "", "Quartier": "Emana", "Adresse e-mail": "borisfrankdowe@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Sans", "Numéro de téléphone": "681008421/697397929", "Commentaires": "Merci !"}, {"Horodateur": "2026/04/06 6:52:40 PM UTC+1", "Nom": "NGAIBONA NDUKUE", "Prénom": "Boris Huger", "Sexe": "Masculin", "Âge": "36", "Nationalité": "Centrafricain", "Ville/Commune": "Yaoundé", "Activités": "Étudiant", "Si autre précisez": "", "Quartier": "Mobile omnisports", "Adresse e-mail": "borisngaibona387@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Sans", "Numéro de téléphone": "640755405", "Commentaires": ""}, {"Horodateur": "2026/04/08 8:07:42 PM UTC+1", "Nom": "Mizia", "Prénom": "Ketura", "Sexe": "Féminin", "Âge": "22", "Nationalité": "Centrafricaine", "Ville/Commune": "Yaoundé", "Activités": "Sans emploi", "Si autre précisez": "", "Quartier": "Odza", "Adresse e-mail": "m74810224@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Avec", "Numéro de téléphone": "657467816", "Commentaires": ""}, {"Horodateur": "2026/04/14 1:05:48 PM UTC+1", "Nom": "Narke", "Prénom": "Adeline", "Sexe": "Féminin", "Âge": "26", "Nationalité": "RCA", "Ville/Commune": "Yaoundé 1", "Activités": "Étudiant", "Si autre précisez": "", "Quartier": "Étoa meki", "Adresse e-mail": "narkeadeline@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Sans", "Numéro de téléphone": "659139690", "Commentaires": ""}, {"Horodateur": "2026/04/14 1:08:32 PM UTC+1", "Nom": "Ngamana", "Prénom": "Dora lune", "Sexe": "Féminin", "Âge": "21", "Nationalité": "Centrafricaine", "Ville/Commune": "Yaoundé", "Activités": "Étudiant", "Si autre précisez": "", "Quartier": "Simbock", "Adresse e-mail": "Doralune2004@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Sans", "Numéro de téléphone": "692372642", "Commentaires": "Ça fait 10 ans et plus que je suis reconnue réfugiée centrafricaine au Cameroun"}, {"Horodateur": "2026/04/14 1:09:54 PM UTC+1", "Nom": "NGABO CYITATIRE", "Prénom": "ALAIN", "Sexe": "Masculin", "Âge": "27", "Nationalité": "Rwandais", "Ville/Commune": "Yaoundé", "Activités": "Entrepreneur", "Si autre précisez": "", "Quartier": "Leboudi", "Adresse e-mail": "alainngabo66@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Avec", "Numéro de téléphone": "651986532/657093288", "Commentaires": ""}, {"Horodateur": "2026/04/14 1:16:48 PM UTC+1", "Nom": "KAYUMBA UMUHOZA", "Prénom": "EBEN-EZER", "Sexe": "Féminin", "Âge": "26", "Nationalité": "Rwandaise", "Ville/Commune": "Yaoundé", "Activités": "Travailleur", "Si autre précisez": "", "Quartier": "Essomba", "Adresse e-mail": "kayuebenezer@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Avec", "Numéro de téléphone": "678491641", "Commentaires": ""}, {"Horodateur": "2026/04/14 1:16:59 PM UTC+1", "Nom": "Yangani", "Prénom": "Diarra Lambert", "Sexe": "Masculin", "Âge": "35", "Nationalité": "Centrafricaine", "Ville/Commune": "Ngaoundaye", "Activités": "Travailleur", "Si autre précisez": "", "Quartier": "Élig-sono", "Adresse e-mail": "yagnganidiarralambert@gmail.com", "Avec ou Sans Handicap": "Avec", "Avec ou Sans Enfants": "Avec", "Numéro de téléphone": "672977603", "Commentaires": ""}, {"Horodateur": "2026/04/14 1:22:38 PM UTC+1", "Nom": "Belpouna", "Prénom": "Hyacinthe", "Sexe": "Masculin", "Âge": "40", "Nationalité": "Centrafricain", "Ville/Commune": "Yaoundé", "Activités": "Sans emploi", "Si autre précisez": "", "Quartier": "Emana", "Adresse e-mail": "hyacinthebelpouna@gmail.com", "Avec ou Sans Handicap": "Avec", "Avec ou Sans Enfants": "Avec", "Numéro de téléphone": "678758313", "Commentaires": "Merci pour cette information que dieu bénisse tout les membres du groupe."}, {"Horodateur": "2026/04/14 1:29:51 PM UTC+1", "Nom": "Loumande Mbalengo", "Prénom": "Oswald junior Wilfried", "Sexe": "Masculin", "Âge": "36", "Nationalité": "Centrafricaine", "Ville/Commune": "Douala", "Activités": "Sans emploi", "Si autre précisez": "", "Quartier": "A pk13", "Adresse e-mail": "elberouzloumande@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Avec", "Numéro de téléphone": "00237687643214", "Commentaires": ""}, {"Horodateur": "2026/04/14 1:31:51 PM UTC+1", "Nom": "Mokondayen", "Prénom": "Didace", "Sexe": "Masculin", "Âge": "45", "Nationalité": "Centrafricaine", "Ville/Commune": "Yaoundé", "Activités": "Travailleur", "Si autre précisez": "", "Quartier": "Messassi", "Adresse e-mail": "dmokondayen@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Sans", "Numéro de téléphone": "+237681577392", "Commentaires": "Je suis intéressé"}, {"Horodateur": "2026/04/14 1:34:24 PM UTC+1", "Nom": "Nyogbia", "Prénom": "Han soo", "Sexe": "Masculin", "Âge": "25", "Nationalité": "Centrafricaine", "Ville/Commune": "Yaounde", "Activités": "Travailleur", "Si autre précisez": "", "Quartier": "Ahala", "Adresse e-mail": "israelnyogbia@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Avec", "Numéro de téléphone": "+237670350144", "Commentaires": ""}, {"Horodateur": "2026/04/14 3:08:38 PM UTC+1", "Nom": "KPIRIFIO", "Prénom": "JOSPIN", "Sexe": "Masculin", "Âge": "32", "Nationalité": "Centrafricaine", "Ville/Commune": "YAOUNDE", "Activités": "Sans emploi", "Si autre précisez": "", "Quartier": "MIMBOMAN", "Adresse e-mail": "jkpirifio@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Sans", "Numéro de téléphone": "652534387", "Commentaires": "J'apprécie cette initiative"}, {"Horodateur": "2026/04/14 4:44:12 PM UTC+1", "Nom": "Dang-ladi", "Prénom": "Daouda", "Sexe": "Masculin", "Âge": "40", "Nationalité": "Centrafricain", "Ville/Commune": "Yaoundé", "Activités": "Entrepreneur", "Si autre précisez": "", "Quartier": "Fougerolle", "Adresse e-mail": "dangladi789@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Avec", "Numéro de téléphone": "651518949/959903919", "Commentaires": "Je serai ravie d'être au milieu de vous."}, {"Horodateur": "2026/04/15 11:30:41 AM UTC+1", "Nom": "Dandje", "Prénom": "Reine claudia", "Sexe": "Féminin", "Âge": "23", "Nationalité": "Tchadienne", "Ville/Commune": "Yaoundé III", "Activités": "Étudiant", "Si autre précisez": "", "Quartier": "Jouvence", "Adresse e-mail": "dandjereine5@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Sans", "Numéro de téléphone": "688053254", "Commentaires": ""}, {"Horodateur": "2026/04/16 11:42:53 AM UTC+1", "Nom": "HAKUZIMANA UMUHIRE", "Prénom": "MARIE CECILE", "Sexe": "Féminin", "Âge": "20", "Nationalité": "Rwandaise", "Ville/Commune": "YAOUNDE IV", "Activités": "Étudiant", "Si autre précisez": "", "Quartier": "HAPPY", "Adresse e-mail": "imanacecile660@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Sans", "Numéro de téléphone": "698385978", "Commentaires": ""}, {"Horodateur": "2026/04/17 8:50:53 AM UTC+1", "Nom": "ITUMU", "Prénom": "FRANCK", "Sexe": "Masculin", "Âge": "19", "Nationalité": "RDC", "Ville/Commune": "Yaounde", "Activités": "Étudiant", "Si autre précisez": "", "Quartier": "Mimboman", "Adresse e-mail": "itumufranckpro@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Sans", "Numéro de téléphone": "691279076", "Commentaires": "Je suis fier de faire partie de ce groupe et collaborer ensemble."}, {"Horodateur": "2026/04/19 7:44:29 PM UTC+1", "Nom": "KEBELA", "Prénom": "Florida Christelle", "Sexe": "Féminin", "Âge": "20", "Nationalité": "Centrafricaine", "Ville/Commune": "Yaoundé", "Activités": "Elève", "Si autre précisez": "", "Quartier": "Tropicana", "Adresse e-mail": "kebelarockroger@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Sans", "Numéro de téléphone": "+237655550839", "Commentaires": "Merci pour votre initiative de recensement des jeunes réfugiés au Cameroun"}, {"Horodateur": "2026/04/25 1:39:03 PM UTC+1", "Nom": "Ngabo Niyomwungeri", "Prénom": "Cyusa Moïse", "Sexe": "Masculin", "Âge": "21", "Nationalité": "Rwandaise", "Ville/Commune": "Yaoundé 7", "Activités": "Étudiant", "Si autre précisez": "", "Quartier": "Leboudi", "Adresse e-mail": "cyusa237@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Sans", "Numéro de téléphone": "692648476", "Commentaires": ""}, {"Horodateur": "2026/05/01 9:33:34 AM UTC+1", "Nom": "Ndimba", "Prénom": "Barthélemy Boris Nelson junior", "Sexe": "Masculin", "Âge": "34", "Nationalité": "Centrafricain", "Ville/Commune": "Yaounde", "Activités": "Sans emploi", "Si autre précisez": "", "Quartier": "Ezazou", "Adresse e-mail": "nelsonborisndimba@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Sans", "Numéro de téléphone": "674592049", "Commentaires": "Merci pour votre soutien"}, {"Horodateur": "2026/05/04 7:18:11 PM UTC+1", "Nom": "Yaye ndoibaye", "Prénom": "Aziza leslie", "Sexe": "Féminin", "Âge": "24", "Nationalité": "Centrafricaine", "Ville/Commune": "Yaoundé", "Activités": "Étudiant", "Si autre précisez": "", "Quartier": "Ngousso", "Adresse e-mail": "yayeleslie@gmail.com", "Avec ou Sans Handicap": "Avec", "Avec ou Sans Enfants": "Avec", "Numéro de téléphone": "692784519", "Commentaires": "J'aime bien l'initiative"}, {"Horodateur": "2026/05/11 12:38:43 PM UTC+1", "Nom": "Ngigbia Bebe", "Prénom": "Josephat", "Sexe": "Féminin", "Âge": "18", "Nationalité": "Congolaise (RDC)", "Ville/Commune": "Yaounde", "Activités": "Étudiant", "Si autre précisez": "", "Quartier": "Essomba", "Adresse e-mail": "ngigbiajosephat@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Sans", "Numéro de téléphone": "694496252", "Commentaires": ""}, {"Horodateur": "2026/05/11 12:38:58 PM UTC+1", "Nom": "Masra", "Prénom": "Chrispin", "Sexe": "Masculin", "Âge": "24", "Nationalité": "Tchadienne", "Ville/Commune": "Yaoude", "Activités": "Travailleur;Étudiant", "Si autre précisez": "", "Quartier": "Elig edzoa", "Adresse e-mail": "chrispinmasra@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Sans", "Numéro de téléphone": "658132105", "Commentaires": ""}, {"Horodateur": "2026/05/11 7:20:42 PM UTC+1", "Nom": "Marallah", "Prénom": "Sheila", "Sexe": "Féminin", "Âge": "32", "Nationalité": "Centrafricaine", "Ville/Commune": "Yaounde 6", "Activités": "Entrepreneur", "Si autre précisez": "", "Quartier": "Mendong", "Adresse e-mail": "sheilamaralla@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Avec", "Numéro de téléphone": "679662327", "Commentaires": ""}, {"Horodateur": "2026/05/12 9:09:26 AM UTC+1", "Nom": "NATOLO", "Prénom": "JUNIOR", "Sexe": "Masculin", "Âge": "27", "Nationalité": "Centrafricaine", "Ville/Commune": "Yaoundé 2", "Activités": "Étudiant;Entrepreneur", "Si autre précisez": "", "Quartier": "Mbankolo", "Adresse e-mail": "junior.natolo@facsciences-uy1.cm", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Sans", "Numéro de téléphone": "655861571", "Commentaires": ""}, {"Horodateur": "2026/05/12 9:59:45 AM UTC+1", "Nom": "NGALAKPA ZINGOTO", "Prénom": "Henoc Nicaise Brillant", "Sexe": "Masculin", "Âge": "28", "Nationalité": "Centrafricaine", "Ville/Commune": "Yaoundé", "Activités": "Étudiant", "Si autre précisez": "", "Quartier": "Camp Sic Nlongkak", "Adresse e-mail": "bngalakpanicaise@gmail.com", "Avec ou Sans Handicap": "Avec", "Avec ou Sans Enfants": "Avec", "Numéro de téléphone": "695646641", "Commentaires": "Espérons un aboutissement avec cette belle initiative."}, {"Horodateur": "2026/05/12 10:41:35 AM UTC+1", "Nom": "Helary", "Prénom": "Alida", "Sexe": "Féminin", "Âge": "25", "Nationalité": "Centrafricaine", "Ville/Commune": "Yaoundé", "Activités": "Entrepreneur", "Si autre précisez": "", "Quartier": "Fougerol", "Adresse e-mail": "helaryalida@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Avec", "Numéro de téléphone": "679542207", "Commentaires": ""}, {"Horodateur": "2026/05/12 10:49:50 AM UTC+1", "Nom": "BOZANGUE BAMBE", "Prénom": "Sandra Mauranne", "Sexe": "Féminin", "Âge": "32", "Nationalité": "Centrafricaine", "Ville/Commune": "Yaoundé 1er", "Activités": "Sans emploi", "Si autre précisez": "", "Quartier": "Nlongkak", "Adresse e-mail": "bozangue@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Avec", "Numéro de téléphone": "699412630", "Commentaires": ""}, {"Horodateur": "2026/05/12 10:57:53 AM UTC+1", "Nom": "N'ZER", "Prénom": "Christian Guy Baroff", "Sexe": "Masculin", "Âge": "36", "Nationalité": "Centrafricaine", "Ville/Commune": "Yaoundé", "Activités": "Sans emploi", "Si autre précisez": "", "Quartier": "Soa", "Adresse e-mail": "baroffnzer@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Avec", "Numéro de téléphone": "658536656", "Commentaires": "J'aimerais savoir c'est quoi le projet."}, {"Horodateur": "2026/05/12 11:49:31 AM UTC+1", "Nom": "Mbaiyo", "Prénom": "Aristide", "Sexe": "Masculin", "Âge": "27", "Nationalité": "Centrafricain", "Ville/Commune": "Yaoundé", "Activités": "Entrepreneur", "Si autre précisez": "", "Quartier": "Awae concorde", "Adresse e-mail": "harristidejordanmbaiyo@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Avec", "Numéro de téléphone": "697771715", "Commentaires": "Merci"}, {"Horodateur": "2026/05/12 5:36:00 PM UTC+1", "Nom": "MUGISHA", "Prénom": "Sam Aristide", "Sexe": "Masculin", "Âge": "23", "Nationalité": "Rwandais", "Ville/Commune": "Yaounde 4", "Activités": "Étudiant", "Si autre précisez": "", "Quartier": "Odza borne 10", "Adresse e-mail": "mugishalapoje13@gmail.com", "Avec ou Sans Handicap": "Sans", "Avec ou Sans Enfants": "Sans", "Numéro de téléphone": "695658660", "Commentaires": ""}];
+
+// Normalize nationalities
+const natMap = {
+  'centrafricaine': 'Centrafricaine', 'centrafricain': 'Centrafricain',
+  'rca': 'RCA', 'rwandaise': 'Rwandaise', 'rwandais': 'Rwandais',
+  'tchadienne': 'Tchadienne', 'soudanais': 'Soudanais', 'soudanaise': 'Soudanaise',
+  'burundais': 'Burundais', 'rdc': 'RDC', 'congolaise (rdc)': 'RDC'
+};
+const data = raw.map((r, i) => ({
+  ...r,
+  _idx: i + 1,
+  Nationalité: natMap[r.Nationalité.toLowerCase().trim()] || r.Nationalité.trim()
+}));
+
+// Populate filters
+const nats = [...new Set(data.map(r => r.Nationalité))].sort();
+const sel = document.getElementById('filterNat');
+nats.forEach(n => { const o = document.createElement('option'); o.value = n; o.textContent = n; sel.appendChild(o); });
+
+const allActivites = [...new Set(data.flatMap(r => r.Activités.split(';').map(s => s.trim())))].filter(Boolean).sort();
+const selAct = document.getElementById('filterActivite');
+allActivites.forEach(a => { const o = document.createElement('option'); o.value = a; o.textContent = a; selAct.appendChild(o); });
+
+// Stats
+const stats = document.getElementById('headerStats');
+const nF = data.filter(r => r.Sexe === 'Féminin').length;
+const nM = data.filter(r => r.Sexe === 'Masculin').length;
+stats.innerHTML = `
+  <div class="stat"><strong>${data.length}</strong><span>inscrits</span></div>
+  <div class="stat"><strong>${nF}</strong><span>femmes</span></div>
+  <div class="stat"><strong>${nM}</strong><span>hommes</span></div>
+  <div class="stat"><strong>${nats.length}</strong><span>nationalités</span></div>
+`;
+
+let currentView = 'grid';
+
+function initials(nom, prenom) {
+  const a = nom.trim()[0] || '';
+  const b = prenom.trim()[0] || '';
+  return (a + b).toUpperCase();
+}
+
+function renderGrid(items) {
+  const g = document.getElementById('gridView');
+  if (!items.length) { g.innerHTML = '<div class="no-results">Aucun résultat trouvé.</div>'; return; }
+  g.innerHTML = items.map(r => {
+    const acts = r.Activités.split(';').map(s => s.trim()).filter(Boolean);
+    const autre = r['Si autre précisez'] ? r['Si autre précisez'].trim() : '';
+    if (autre && !acts.includes(autre)) acts.push(autre);
+    const tags = acts.map(a => `<span class="tag tag-activite">${a}</span>`).join('');
+    const tagH = r['Avec ou Sans Handicap'] === 'Avec' ? '<span class="tag tag-handicap">Handicap</span>' : '';
+    const tagE = r['Avec ou Sans Enfants'] === 'Avec' ? '<span class="tag tag-enfants">Avec enfants</span>' : '';
+    const comment = r.Commentaires ? `<div class="comment-block">${r.Commentaires}</div>` : '';
+    const age = r['Âge'] ? `${r['Âge']} ans` : '—';
+    return `<div class="card">
+      <div class="card-header">
+        <div class="avatar">${initials(r.Nom, r.Prénom)}</div>
+        <div class="name-block">
+          <div class="card-name">${r.Nom.trim()}</div>
+          <div class="card-prenom">${r.Prénom.trim()}</div>
+        </div>
+        <div class="card-num">#${String(r._idx).padStart(2,'0')}</div>
+      </div>
+      <div class="card-info">
+        <div class="info-item"><span class="info-label">Âge</span><span class="info-value">${age}</span></div>
+        <div class="info-item"><span class="info-label">Sexe</span><span class="info-value">${r.Sexe}</span></div>
+        <div class="info-item"><span class="info-label">Nationalité</span><span class="info-value">${r.Nationalité}</span></div>
+        <div class="info-item"><span class="info-label">Quartier</span><span class="info-value">${r.Quartier.trim() || '—'}</span></div>
+        <div class="info-item full"><span class="info-label">Téléphone</span><span class="info-value">${r['Numéro de téléphone'].trim() || '—'}</span></div>
+        <div class="info-item full"><span class="info-label">Email</span><span class="info-value"><a href="mailto:${r['Adresse e-mail']}">${r['Adresse e-mail']}</a></span></div>
+      </div>
+      <div class="tags">${tags}${tagH}${tagE}</div>
+      ${comment}
+    </div>`;
+  }).join('');
+}
+
+function renderTable(items) {
+  const tb = document.getElementById('tableBody');
+  if (!items.length) { tb.innerHTML = '<tr><td colspan="14" style="text-align:center;padding:2rem;color:var(--muted);font-style:italic;">Aucun résultat trouvé.</td></tr>'; return; }
+  tb.innerHTML = items.map(r => {
+    const acts = r.Activités.split(';').map(s=>s.trim()).filter(Boolean);
+    const autre = r['Si autre précisez'] ? r['Si autre précisez'].trim() : '';
+    if (autre && !acts.includes(autre)) acts.push(autre);
+    return `<tr>
+      <td>${r._idx}</td>
+      <td class="td-name">${r.Nom.trim()}</td>
+      <td>${r.Prénom.trim()}</td>
+      <td>${r.Sexe}</td>
+      <td>${r['Âge'] || '—'}</td>
+      <td>${r.Nationalité}</td>
+      <td>${r['Ville/Commune'] || '—'}</td>
+      <td>${r.Quartier.trim() || '—'}</td>
+      <td>${acts.join(', ')}</td>
+      <td>${r['Numéro de téléphone'].trim() || '—'}</td>
+      <td><a href="mailto:${r['Adresse e-mail']}" style="color:var(--accent);text-decoration:none">${r['Adresse e-mail']}</a></td>
+      <td>${r['Avec ou Sans Handicap']}</td>
+      <td>${r['Avec ou Sans Enfants']}</td>
+      <td class="td-comment">${r.Commentaires || ''}</td>
+    </tr>`;
+  }).join('');
+}
+
+function filter() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const sexe = document.getElementById('filterSexe').value;
+  const nat = document.getElementById('filterNat').value;
+  const act = document.getElementById('filterActivite').value;
+  const items = data.filter(r => {
+    if (sexe && r.Sexe !== sexe) return false;
+    if (nat && r.Nationalité !== nat) return false;
+    if (act && !r.Activités.includes(act)) return false;
+    if (q) {
+      const s = [r.Nom, r.Prénom, r['Adresse e-mail'], r.Quartier, r['Ville/Commune'], r.Nationalité, r['Numéro de téléphone']].join(' ').toLowerCase();
+      if (!s.includes(q)) return false;
+    }
+    return true;
+  });
+  document.getElementById('countLabel').textContent = `${items.length} / ${data.length} personne${items.length !== 1 ? 's' : ''}`;
+  if (currentView === 'grid') renderGrid(items);
+  else renderTable(items);
+}
+
+function setView(v) {
+  currentView = v;
+  document.getElementById('gridView').classList.toggle('hidden', v !== 'grid');
+  document.getElementById('tableView').classList.toggle('hidden', v !== 'table');
+  document.getElementById('btnGrid').classList.toggle('active', v === 'grid');
+  document.getElementById('btnTable').classList.toggle('active', v === 'table');
+  filter();
+}
+
+document.getElementById('searchInput').addEventListener('input', filter);
+document.getElementById('filterSexe').addEventListener('change', filter);
+document.getElementById('filterNat').addEventListener('change', filter);
+document.getElementById('filterActivite').addEventListener('change', filter);
+
+filter();
+</script>
+</body>
+</html>
